@@ -24,6 +24,16 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
 
+      # me-no-dev's async libraries are no longer in the PlatformIO registry:
+      # take the same libraries from their GitHub repositories
+      - name: Point the async libraries to GitHub
+        run: |
+          sed -i \
+            -e 's|me-no-dev/ESPAsyncTCP@^1.2.2|https://github.com/me-no-dev/ESPAsyncTCP.git|' \
+            -e 's|me-no-dev/ESP Async WebServer@^1.2.3|https://github.com/me-no-dev/ESPAsyncWebServer.git|' \
+            platformio.ini
+          grep -n "lib_deps" -A5 platformio.ini | head -8
+
       - name: Build (d1_mini, ESP8266)
         shell: bash
         run: |
