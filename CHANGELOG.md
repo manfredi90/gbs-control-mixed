@@ -1,5 +1,14 @@
 # Changelog
 
+## [v1.7.8-480i-0.2] – fork manfredi90
+
+### Fixed
+
+- **PC / VGA sources (RGB with separate H/V sync) in the downscale preset**: the
+  lines jumped left and right a moment after the preset was loaded. The RGBHV
+  scaling setup ended the input capture window (IF_HB_ST2) at 0x08, past the
+  end of the IF line; it now ends at the line end (IF_HSYNC_RST - 1).
+
 ## [v1.7.8-480i-0.1] – 480i / 576i downscale (fork manfredi90)
 
 ### Added

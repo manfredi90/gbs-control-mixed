@@ -3,6 +3,6 @@
 
 // Firmware version for OTA updates - must match the current GitHub release tag
 // This version is compared with the latest release from GitHub API to determine if update is available
-const char* FIRMWARE_VERSION = "v1.7.8-480i-0.1";
+const char* FIRMWARE_VERSION = "v1.7.8-480i-0.2";
 
 #endif // FIRMWARE_VERSION_H

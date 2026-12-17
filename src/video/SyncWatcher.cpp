@@ -1757,7 +1757,10 @@ void runSyncWatcher()
                     if (needPostAdjust) {
                         // base preset was "3" / no line doubling
                         // info: actually the position needs to be adjusted based on hor. freq or "h:" value (todo!)
-                        GBS::IF_HB_ST2::write(0x08);  // patches
+                        // capture window from 0x68 to the end of the IF line. It used to
+                        // end at 0x08, 8 units past the line wrap (IF_HSYNC_RST + 1): with
+                        // the downscale preset that makes the lines jump left / right.
+                        GBS::IF_HB_ST2::write((GBS::IF_HSYNC_RST::read() - 1) & 0xfffe); // patches
                         GBS::IF_HB_SP2::write(0x68);  // image
                         GBS::IF_HBIN_SP::write(0x50); // position
                         if (rto->presetID == 0x05) {
