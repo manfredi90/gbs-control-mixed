@@ -1757,8 +1757,14 @@ void runSyncWatcher()
                     if (needPostAdjust) {
                         // base preset was "3" / no line doubling
                         // info: actually the position needs to be adjusted based on hor. freq or "h:" value (todo!)
-                        GBS::IF_HB_ST2::write(0x08);  // patches
-                        GBS::IF_HB_SP2::write(0x68);  // image
+                        // capture window for 480 / 576 line RGBHV (VGA) sources: from 0x90
+                        // (the active picture of a VESA 640x480 starts at about 18% of the
+                        // line) to the end of the IF line. It was 0x68 to 0x08: the picture
+                        // was shifted right with a green bar on the left, and the window
+                        // reached 8 units past the line wrap (IF_HSYNC_RST + 1), which makes
+                        // the lines jump left / right with the downscale preset.
+                        GBS::IF_HB_ST2::write((GBS::IF_HSYNC_RST::read() - 1) & 0xfffe); // patches
+                        GBS::IF_HB_SP2::write(0x90);  // image
                         GBS::IF_HBIN_SP::write(0x50); // position
                         if (rto->presetID == 0x05) {
                             GBS::IF_HB_ST2::write(0x480);

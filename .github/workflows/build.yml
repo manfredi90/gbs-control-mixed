@@ -1,0 +1,47 @@
+name: Build firmware
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - env: gbsc
+            board: esp8266
+          - env: gbsc_esp32
+            board: esp32
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ matrix.env }}-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build
+        run: pio run -e ${{ matrix.env }}
+
+      - name: Collect firmware
+        run: |
+          VERSION=$(sed -n 's/.*FIRMWARE_VERSION = "\(.*\)";/\1/p' src/config/FirmwareVersion.h)
+          mkdir -p out
+          cp .pio/build/${{ matrix.env }}/firmware.bin "out/gbs-control-mixed-${VERSION}-${{ matrix.board }}.bin"
+          sha256sum out/*.bin
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gbs-control-mixed-${{ env.VERSION }}-${{ matrix.board }}
+          path: out/*.bin
