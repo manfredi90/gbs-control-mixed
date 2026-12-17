@@ -10,6 +10,7 @@
 #include "../video/VideoInput.h"
 #include "../video/VideoTiming.h"
 #include "../video/Sharpness.h"
+#include "../video/DownscaleInterlace.h"
 #include "../storage/SlotManager.h"
 #include "../wifi/WiFiManager.h"
 #include "../menu/OLEDMenu.h"
@@ -1284,6 +1285,9 @@ void doPostPresetLoadSteps()
         GBS::VDS_UV_STEP_BYPS::write(1);
     }
 
+    // downscale preset: 480i / 576i output if wanted (before the output timing is measured)
+    applyDownscaleInterlace();
+
     // transfer preset's display clock to ext. gen
     externalClockGenResetClock();
 
@@ -1597,8 +1601,10 @@ void doPostPresetLoadSteps()
         SerialM.print(F("1280x720"));
     else if (rto->presetID == 0x05 || rto->presetID == 0x15)
         SerialM.print(F("1920x1080"));
-    else if (rto->presetID == 0x06 || rto->presetID == 0x16)
-        SerialM.print(F("downscale"));
+    else if (rto->presetID == 0x06 || rto->presetID == 0x16) {
+        SerialM.print(F("downscale "));
+        SerialM.print(downscaleOutputName());
+    }
     else if (rto->presetID == 0x04)
         SerialM.print(F("720x480"));
     else if (rto->presetID == 0x14)

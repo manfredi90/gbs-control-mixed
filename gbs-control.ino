@@ -120,6 +120,7 @@
 
 // Project headers - src/video
 #include "src/video/Deinterlacing.h"
+#include "src/video/DownscaleInterlace.h"
 #include "src/video/Scanlines.h"
 #include "src/video/Sharpness.h"
 #include "src/video/SyncWatcher.h"
@@ -761,6 +762,15 @@ void setup()
             }
             uopt->picSharpness = sharpness;
             syncPeakingFromSharpness();
+
+            // #24: downscale output 240p/288p (0) or 480i/576i (1). Missing in
+            // preferencesv2.txt from before this option: 240p/288p, as before.
+            uopt->downscaleInterlaced = 0;
+            if (f.available()) {
+                uopt->downscaleInterlaced = (uint8_t)(f.read() - '0');
+                if (uopt->downscaleInterlaced > 1)
+                    uopt->downscaleInterlaced = 0;
+            }
 
             f.close();
             syncReverseRotaryEncoderIsrMirror();
@@ -1911,6 +1921,14 @@ void loop()
                     (unsigned)GBS::STATUS_SYNC_PROC_HLOW_LEN::read(),
                     (unsigned)GBS::STATUS_SYNC_PROC_HLOW_LEN::read());
             } break;
+            case '&':
+                // downscale 480i/576i test: next VDS interlace timing variant
+                cycleDownscaleInterlaceVariant();
+                break;
+            case '%':
+                // downscale 480i/576i test: V total parity
+                toggleDownscaleInterlaceParity();
+                break;
             case ';':
                 externalClockGenResetClock();
                 if (rto->extClockGenDetected) {

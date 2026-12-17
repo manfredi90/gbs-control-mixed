@@ -40,6 +40,7 @@ void loadDefaultUserOptions()
         REVERSE_ROTARY_ENCODER_FOR_OLED_MENU > 0 ? 1 : 0; // #20 default from build-time macro
     uopt->menuLanguage = 0;                               // #22 default: German
     uopt->picSharpness = 22;                             // #23 default: Normal (matches wantPeaking = 1, peakingLevel = 1)
+    uopt->downscaleInterlaced = 0;                       // #24 default: 240p/288p
     syncReverseRotaryEncoderIsrMirror();
 }
 
@@ -80,6 +81,7 @@ void saveUserPrefs()
     f.write(uopt->peakingLevel + '0'); // #21
     f.write(uopt->menuLanguage + '0'); // #22 (0=German, 1=English)
     f.write(uopt->picSharpness); // #23: raw byte 0..32 (32 = max)
+    f.write(uopt->downscaleInterlaced + '0'); // #24 (0=240p/288p, 1=480i/576i)
 
     f.close();
     syncReverseRotaryEncoderIsrMirror();

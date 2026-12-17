@@ -43,6 +43,7 @@ struct userOptions
     uint8_t peakingLevel; // derived from picSharpness: 0=off, 1=normal (<=22), 2=strong (<=31), 3=max (32); user command '8' steps through it
     uint8_t menuLanguage; // 0=German (default, also when key missing), 1=English; OLED + WebUI, applied after restart (#22)
     uint8_t picSharpness; // #23: the peaking state: 0=off, 1..31 slider scale, 32=max (peaking level 3); single source of truth, see video/Sharpness.h
+    uint8_t downscaleInterlaced; // #24: downscale preset output 0=240p/288p, 1=480i/576i, see video/DownscaleInterlace.h
 };
 
 

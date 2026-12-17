@@ -6,6 +6,7 @@
 #include "../video/VideoInput.h"
 #include "../gbs/tv5725.h"
 #include "framesync.h"
+#include "DownscaleInterlace.h"
 #include <Arduino.h>
 
 typedef TV5725<GBS_ADDR> GBS;
@@ -483,6 +484,12 @@ boolean applyBestHTotal(uint16_t bestHTotal)
 
     rto->failRetryAttempts = 0; // else all okay!, reset to 0
 
+    // The positions below are in line units. In interlaced output VDS_HSYNC_RST
+    // counts half lines (see vdsLineHTotal()), so scale the totals to match.
+    const uint16_t lineScale = (orig_htotal > 0) ? (vdsLineHTotal() / orig_htotal) : 1;
+    const uint16_t bestLineHTotal = bestHTotal * lineScale;
+    const int diffLineHTotal = diffHTotal * lineScale;
+
     // move blanking (display)
     uint16_t h_blank_display_start_position = GBS::VDS_DIS_HB_ST::read();
     uint16_t h_blank_display_stop_position = GBS::VDS_DIS_HB_SP::read();
@@ -491,23 +498,23 @@ boolean applyBestHTotal(uint16_t bestHTotal)
 
     // h_blank_memory_start_position usually is == h_blank_display_start_position
     if (h_blank_memory_start_position == h_blank_display_start_position) {
-        h_blank_display_start_position += (diffHTotal / 2);
-        h_blank_display_stop_position += (diffHTotal / 2);
+        h_blank_display_start_position += (diffLineHTotal / 2);
+        h_blank_display_stop_position += (diffLineHTotal / 2);
         h_blank_memory_start_position = h_blank_display_start_position; // normal case
-        h_blank_memory_stop_position += (diffHTotal / 2);
+        h_blank_memory_stop_position += (diffLineHTotal / 2);
     } else {
-        h_blank_display_start_position += (diffHTotal / 2);
-        h_blank_display_stop_position += (diffHTotal / 2);
-        h_blank_memory_start_position += (diffHTotal / 2); // the exception (currently 1280x1024)
-        h_blank_memory_stop_position += (diffHTotal / 2);
+        h_blank_display_start_position += (diffLineHTotal / 2);
+        h_blank_display_stop_position += (diffLineHTotal / 2);
+        h_blank_memory_start_position += (diffLineHTotal / 2); // the exception (currently 1280x1024)
+        h_blank_memory_stop_position += (diffLineHTotal / 2);
     }
 
-    if (diffHTotal < 0) {
+    if (diffLineHTotal < 0) {
         h_blank_display_start_position &= 0xfffe;
         h_blank_display_stop_position &= 0xfffe;
         h_blank_memory_start_position &= 0xfffe;
         h_blank_memory_stop_position &= 0xfffe;
-    } else if (diffHTotal > 0) {
+    } else if (diffLineHTotal > 0) {
         h_blank_display_start_position += 1;
         h_blank_display_start_position &= 0xfffe;
         h_blank_display_stop_position += 1;
@@ -523,30 +530,30 @@ boolean applyBestHTotal(uint16_t bestHTotal)
     uint16_t h_sync_stop_position = GBS::VDS_HS_SP::read();
 
     // fix over / underflows
-    if (h_blank_display_start_position > (bestHTotal - 8) || isLargeDiff) {
+    if (h_blank_display_start_position > (bestLineHTotal - 8) || isLargeDiff) {
         // typically happens when scaling Hz up (60 to 70)
         //Serial.println("overflow h_blank_display_start_position");
-        h_blank_display_start_position = bestHTotal * 0.936f;
+        h_blank_display_start_position = bestLineHTotal * 0.936f;
     }
-    if (h_blank_display_stop_position > bestHTotal || isLargeDiff) {
+    if (h_blank_display_stop_position > bestLineHTotal || isLargeDiff) {
         //Serial.println("overflow h_blank_display_stop_position");
-        h_blank_display_stop_position = bestHTotal * 0.178f;
+        h_blank_display_stop_position = bestLineHTotal * 0.178f;
     }
     // 960p windowbox (preset 0x07, 576p input) deliberately keeps VDS_HB_ST above
     // VDS_DIS_HB_ST: the display mask hides an interference bar, while a lower
     // VDS_HB_ST causes noise. Do not rewrite it as 0.971 * VDS_DIS_HB_ST there.
     boolean keepWindowboxHbSt = (rto->presetID == 0x07);
-    if ((h_blank_memory_start_position > bestHTotal) || (h_blank_memory_start_position > h_blank_display_start_position && !keepWindowboxHbSt) || isLargeDiff) {
+    if ((h_blank_memory_start_position > bestLineHTotal) || (h_blank_memory_start_position > h_blank_display_start_position && !keepWindowboxHbSt) || isLargeDiff) {
         //Serial.println("overflow h_blank_memory_start_position");
         h_blank_memory_start_position = h_blank_display_start_position * 0.971f;
     }
-    if (h_blank_memory_stop_position > bestHTotal || isLargeDiff) {
+    if (h_blank_memory_stop_position > bestLineHTotal || isLargeDiff) {
         //Serial.println("overflow h_blank_memory_stop_position");
         h_blank_memory_stop_position = h_blank_display_stop_position * 0.64f;
     }
 
     // check whether HS spills over HBSPD
-    if (h_sync_start_position > h_sync_stop_position && (h_sync_start_position < (bestHTotal / 2))) { // is neg HSync
+    if (h_sync_start_position > h_sync_stop_position && (h_sync_start_position < (bestLineHTotal / 2))) { // is neg HSync
         if (h_sync_start_position >= h_blank_display_stop_position) {
             h_sync_start_position = h_blank_display_stop_position * 0.8f;
             h_sync_stop_position = 4; // good idea to move this close to 0 as well
@@ -560,7 +567,7 @@ boolean applyBestHTotal(uint16_t bestHTotal)
 
     // just fix HS
     if (isLargeDiff) {
-        if (h_sync_start_position > h_sync_stop_position && (h_sync_start_position < (bestHTotal / 2))) { // is neg HSync
+        if (h_sync_start_position > h_sync_stop_position && (h_sync_start_position < (bestLineHTotal / 2))) { // is neg HSync
             h_sync_stop_position = 4;
             // stop = at least start, then a bit outwards
             h_sync_start_position = 16 + (h_blank_display_stop_position * 0.3f);

@@ -14,6 +14,7 @@ const I18N = {
     help_res_2: "Die Auswahl wird zusätzlich für den Start verwendet. Für NTSC-Quellen wird 1280x960 empfohlen, für PAL 1280x1024.",
     help_res_3: 'Über die Option "Passende Presets" in den Einstellungen kann automatisch zwischen beiden umgeschaltet werden.',
     help_res_4: "Die Auswahl einer Auflösung macht sie außerdem zum neuen Start-Preset.",
+    help_res_5: "240p und 480i verkleinern auf 15 kHz für Röhrenfernseher (PAL-Quellen: 288p und 576i). 480i ist experimentell.",
     btn_passthrough: "Durchleitung",
     help_presets_1: "Um eigene Anpassungen zu speichern: zuerst einen Slot für das neue Preset auswählen, dann in diesem Slot speichern oder daraus laden.",
     help_presets_2: "Die Auswahl eines Slots macht ihn außerdem zum neuen Start-Preset.",
@@ -155,7 +156,7 @@ const I18N = {
     alert_ap_mode: 'Wechsle in den AP-Modus. Bitte mit der SSID "gbscontrol" verbinden und dann OK klicken',
     // Online update
     legend_ota: "Online-Update",
-    help_ota_1: "Prüft auf GitHub (KRLP1/gbs-control-mixed) nach neuerer Firmware und installiert sie direkt (mit SHA256-Prüfung)",
+    help_ota_1: "Prüft auf GitHub (manfredi90/gbs-control-mixed) nach neuerer Firmware und installiert sie direkt (mit SHA256-Prüfung)",
     help_ota_2: "Während des Updates wird die Verbindung kurz getrennt; das Gerät startet danach automatisch neu",
     ota_installed: "Installiert:",
     ota_available_label: "Verfügbar:",
@@ -193,6 +194,7 @@ const I18N = {
     help_res_2: "The selection is also used as the startup preset. 1280x960 is recommended for NTSC sources, 1280x1024 for PAL.",
     help_res_3: 'The "Matching presets" option in the settings switches between the two automatically.',
     help_res_4: "Selecting a resolution also makes it the new startup preset.",
+    help_res_5: "240p and 480i downscale to 15 kHz for CRT TVs (PAL sources: 288p and 576i). 480i is experimental.",
     btn_passthrough: "Passthrough",
     help_presets_1: "To save your own tweaks: first select a slot for the new preset, then save to or load from that slot.",
     help_presets_2: "Selecting a slot also makes it the new startup preset.",
@@ -334,7 +336,7 @@ const I18N = {
     alert_ap_mode: 'Switching to AP mode. Please connect to the SSID "gbscontrol" and then click OK',
     // Online update
     legend_ota: "Online update",
-    help_ota_1: "Checks GitHub (KRLP1/gbs-control-mixed) for newer firmware and installs it directly (with SHA256 check)",
+    help_ota_1: "Checks GitHub (manfredi90/gbs-control-mixed) for newer firmware and installs it directly (with SHA256 check)",
     help_ota_2: "The connection is briefly interrupted during the update; the device then restarts automatically",
     ota_installed: "Installed:",
     ota_available_label: "Available:",
@@ -510,6 +512,7 @@ const GBSControl = {
     8: "buttonSourcePassThrough",
     9: "buttonLoadCustomPreset",
     A: "button1024x768",
+    B: "button15kHzScaleDownInterlaced",
   },
   controlKeysMobileMode: "move",
   controlKeysMobile: {

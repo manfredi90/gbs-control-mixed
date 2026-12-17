@@ -12,6 +12,7 @@
 #include "../video/Scanlines.h"
 #include "../video/Sharpness.h"
 #include "../video/Deinterlacing.h"
+#include "../video/DownscaleInterlace.h"
 #include "../video/VideoInput.h"
 #include "../video/framesync.h"
 #include "../core/slot.h"
@@ -273,6 +274,7 @@ void handleType2Command(char argument)
         case 'p':
         case 's':
         case 'L':
+        case 'K':
         case 'W':
         case 'G': {
             // load preset via webui
@@ -291,8 +293,10 @@ void handleType2Command(char argument)
                 uopt->presetPreference = Output1024P; // 1280x1024
             if (argument == 's')
                 uopt->presetPreference = Output1080P; // 1920x1080
-            if (argument == 'L')
-                uopt->presetPreference = OutputDownscale; // downscale
+            if (argument == 'L' || argument == 'K') {
+                uopt->presetPreference = OutputDownscale;           // downscale
+                uopt->downscaleInterlaced = (argument == 'K') ? 1 : 0; // 'L' 240p/288p, 'K' 480i/576i
+            }
             if (argument == 'W')
                 uopt->presetPreference = Output960PWindowbox; // 1080p 4:3 windowbox
             if (argument == 'G')
@@ -414,7 +418,7 @@ void handleType2Command(char argument)
             SerialM.println(GBS::ADC_RGCTRL::read(), HEX);
             break;
         case 'A': {
-            uint16_t htotal = GBS::VDS_HSYNC_RST::read();
+            uint16_t htotal = vdsLineHTotal(); // line length in position units
             uint16_t hbstd = GBS::VDS_DIS_HB_ST::read();
             uint16_t hbspd = GBS::VDS_DIS_HB_SP::read();
             if ((hbstd > 4) && (hbspd < (htotal - 4))) {
@@ -425,7 +429,7 @@ void handleType2Command(char argument)
             }
         } break;
         case 'B': {
-            uint16_t htotal = GBS::VDS_HSYNC_RST::read();
+            uint16_t htotal = vdsLineHTotal(); // line length in position units
             uint16_t hbstd = GBS::VDS_DIS_HB_ST::read();
             uint16_t hbspd = GBS::VDS_DIS_HB_SP::read();
             if ((hbstd < (htotal - 4)) && (hbspd > 4)) {

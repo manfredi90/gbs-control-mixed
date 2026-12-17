@@ -1,5 +1,35 @@
 # gbs-control-mixed
 
+## 480i / 576i downscale (this fork)
+
+This fork of [KRLP1/gbs-control-mixed](https://github.com/KRLP1/gbs-control-mixed)
+adds interlaced output to the 15 kHz downscale: besides **240p** (288p for PAL
+sources), the downscale can output **480i** (576i). The whole 480p / 576p frame
+is kept and the TV5725 sends it as two fields, using the chip's own interlaced
+output mode (VDS field double mode, TV5725 programming guide 9.1.5).
+
+- OLED menu: *Resolutions → Down-Scale 240p / Down-Scale 480i*
+- WebUI: the **240p** and **480i** buttons in the resolution row
+- The choice is stored and used at startup like the other resolutions.
+
+**Status: experimental.** The interlaced mode of the TV5725 had never been used
+by gbs-control, and the chip documentation only describes it with formulas.
+Test it first on a monitor that shows the incoming signal format (a multisync
+or broadcast monitor), not straight on a consumer CRT TV.
+
+Serial console test commands (115200 baud), not stored:
+
+| Command | Effect |
+|---|---|
+| `&` | next VDS interlace timing variant (0 default, 1, 2) and reload |
+| `%` | toggles the V total parity of the interlaced timing and reload |
+| `t3t00t3` | toggles VDS_FIELD_FLIP (field order) |
+
+Online updates in this fork come from this repository's releases.
+
+Made with the help of AI: the code of this feature was written together with
+Claude (Anthropic). Use at your own risk.
+
 ## What is this?
 
 `gbs-control-mixed` is alternative firmware for the **GBS-C** video

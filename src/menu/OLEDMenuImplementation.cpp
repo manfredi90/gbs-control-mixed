@@ -19,6 +19,7 @@
 #include "../../lib/WebSockets/WebSocketsServer.h"
 #include "../data/fonts.h"
 #include "OSDManager.h"
+#include "../video/DownscaleInterlace.h"
 
 typedef TV5725<GBS_ADDR> GBS;
 extern void applyPresets(uint8_t videoMode);
@@ -86,7 +87,9 @@ bool resolutionMenuHandler(OLEDMenuManager *manager, OLEDMenuItem *item, OLEDMen
             preset = PresetPreference::Output480P;
             break;
         case MT_DOWNSCALE:
+        case MT_DOWNSCALE_I:
             preset = PresetPreference::OutputDownscale;
+            uopt->downscaleInterlaced = (item->tag == MT_DOWNSCALE_I) ? 1 : 0;
             break;
         case MT_BYPASS:
             preset = PresetPreference::OutputCustomized;
@@ -341,7 +344,8 @@ bool currentSettingHandler(OLEDMenuManager *manager, OLEDMenuItem *, OLEDMenuNav
         } else if (rto->presetID == 0x05 || rto->presetID == 0x15) {
             display.drawString(0, 0, "1920x1080");
         } else if (rto->presetID == 0x06 || rto->presetID == 0x16) {
-            display.drawString(0, 0, "Downscale");
+            const char *downscaleName = downscaleOutputName();
+            display.drawString(0, 0, String(F("Down ")) + (downscaleName ? downscaleName : ""));
         } else if (rto->presetID == 0x04) {
             display.drawString(0, 0, "720x480");
         } else if (rto->presetID == 0x14) {
@@ -877,6 +881,7 @@ void initOLEDMenu()
     }
     // downscale and passthrough
     oledMenu.registerItem(resMenu, MT_DOWNSCALE, oledMsg(MSG_MENU_DOWNSCALE), resolutionMenuHandler);
+    oledMenu.registerItem(resMenu, MT_DOWNSCALE_I, oledMsg(MSG_MENU_DOWNSCALE_I), resolutionMenuHandler);
     oledMenu.registerItem(resMenu, MT_BYPASS, oledMsg(MSG_MENU_PASSTHROUGH), resolutionMenuHandler);
 
     // Presets

@@ -3,11 +3,12 @@
 #include "../web/SerialMirror.h"
 #include "../gbs/tv5725.h"
 #include "framesync.h"
+#include "DownscaleInterlace.h"
 
 void shiftHorizontal(uint16_t amountToShift, bool subtracting)
 {
     typedef TV5725<GBS_ADDR> GBS;
-    uint16_t hrst = GBS::VDS_HSYNC_RST::read();
+    uint16_t hrst = vdsLineHTotal(); // line length in position units
     uint16_t hbst = GBS::VDS_HB_ST::read();
     uint16_t hbsp = GBS::VDS_HB_SP::read();
 
@@ -160,7 +161,7 @@ void shiftVerticalDownIF()
 void moveHS(uint16_t amountToAdd, bool subtracting)
 {
     typedef TV5725<GBS_ADDR> GBS;
-    uint16_t htotal = GBS::VDS_HSYNC_RST::read();
+    uint16_t htotal = vdsLineHTotal(); // line length in position units
     if (htotal == 0)
         return; // safety
     uint16_t VDS_DIS_HB_ST = GBS::VDS_DIS_HB_ST::read();

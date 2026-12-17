@@ -124,6 +124,7 @@
               <li data-i18n="help_res_3">Über die Option "Passende Presets" in den Einstellungen kann automatisch zwischen beiden umgeschaltet werden.
               </li>
               <li data-i18n="help_res_4">Die Auswahl einer Auflösung macht sie außerdem zum neuen Start-Preset.</li>
+              <li data-i18n="help_res_5">240p und 480i verkleinern auf 15 kHz für Röhrenfernseher (PAL-Quellen: 288p und 576i). 480i ist experimentell.</li>
             </ul>
             <div class="gbs-resolution">
               <button
@@ -205,7 +206,18 @@
                 gbs-role="preset"
               >
                 <div class="gbs-icon">tv</div>
-                <div>15KHz</div>
+                <div>240p</div>
+              </button>
+              <button
+                gbs-message="K"
+                gbs-message-type="user"
+                gbs-click="normal"
+                class="gbs-button gbs-button__resolution gbs-button__resolution--center gbs-button__secondary"
+                gbs-element-ref="button15kHzScaleDownInterlaced"
+                gbs-role="preset"
+              >
+                <div class="gbs-icon">tv</div>
+                <div>480i</div>
               </button>
               <button
                 gbs-message="K"
@@ -1490,7 +1502,7 @@
             </legend>
             <!-- prettier-ignore -->
             <ul class="gbs-help">
-              <li data-i18n="help_ota_1">Prüft auf GitHub (KRLP1/gbs-control-mixed) nach neuerer Firmware und installiert sie direkt (mit SHA256-Prüfung)</li>
+              <li data-i18n="help_ota_1">Prüft auf GitHub (manfredi90/gbs-control-mixed) nach neuerer Firmware und installiert sie direkt (mit SHA256-Prüfung)</li>
               <li data-i18n="help_ota_2">Während des Updates wird die Verbindung kurz getrennt; das Gerät startet danach automatisch neu</li>
             </ul>
             <div class="gbs-flex gbs-margin__bottom--16">

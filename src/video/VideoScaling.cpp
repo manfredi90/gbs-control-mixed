@@ -2,6 +2,7 @@
 #include "../core/Globals.h"
 #include "../web/SerialMirror.h"
 #include "VideoShifting.h"
+#include "DownscaleInterlace.h"
 #include "../gbs/tv5725.h"
 
 void scaleHorizontal(uint16_t amountToScale, bool subtracting)
@@ -42,7 +43,7 @@ void scaleHorizontal(uint16_t amountToScale, bool subtracting)
     GBS::VDS_HSCALE_BYPS::write(0);
 
     // move within VDS VB fetch area (within reason)
-    uint16_t htotal = GBS::VDS_HSYNC_RST::read();
+    uint16_t htotal = vdsLineHTotal(); // line length in position units
     uint16_t toShift = 0;
     if (hscale < 540)
         toShift = 4;

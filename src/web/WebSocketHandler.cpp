@@ -38,7 +38,8 @@ void updateWebSocketData()
                     break;
                 case 0x06:
                 case 0x16:
-                    toSend[1] = '6';
+                    // downscale: '6' = 240p/288p, 'B' = 480i/576i
+                    toSend[1] = uopt->downscaleInterlaced ? 'B' : '6';
                     break;
                 case 0x07: // 1080p 4:3 windowbox (NTSC + PAL share this ID)
                     toSend[1] = '7';

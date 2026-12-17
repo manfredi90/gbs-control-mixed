@@ -13,6 +13,7 @@ enum MenuItemTag: uint16_t {
     MT_1024x768,
     MT_480s576,
     MT_DOWNSCALE,
+    MT_DOWNSCALE_I, // downscale with interlaced output (480i / 576i)
     MT_BYPASS,
     MT_RESET_GBS,
     MT_RESTORE_FACTORY,

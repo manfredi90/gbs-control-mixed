@@ -574,6 +574,7 @@ public:
     typedef UReg<0x04, 0x2b, 0, 1> PB_CUT_REFRESH;
     typedef UReg<0x04, 0x2b, 1, 2> PB_REQ_SEL;
     typedef UReg<0x04, 0x2b, 3, 1> PB_BYPASS;
+    typedef UReg<0x04, 0x2b, 4, 1> PB_DB_FIELD_EN; // playback fetches the lines of the current output field
     typedef UReg<0x04, 0x2b, 5, 1> PB_DB_BUFFER_EN;
     typedef UReg<0x04, 0x2b, 7, 1> PB_ENABLE;
     typedef UReg<0x04, 0x2c, 0, 8> PB_MAST_FLAG_REG;

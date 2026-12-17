@@ -1,5 +1,25 @@
 # Changelog
 
+## [v1.7.8-480i-0.1] – 480i / 576i downscale (fork manfredi90)
+
+### Added
+
+- **Interlaced downscale output**: the downscale preset can output 480i / 576i
+  besides 240p / 288p. The frame is no longer decimated vertically, the
+  playback fetches the lines of the current output field (PB_DB_FIELD_EN) and
+  the VDS runs its interlaced timing (VDS_DFIELD_EN, free-running field
+  index, half-line H / V counters). New preference #24
+  (`downscaleInterlaced`), OLED menu items *Down-Scale 240p / 480i*, WebUI
+  buttons *240p / 480i*, user command `K` (480i) next to `L` (240p).
+- Serial test commands `&` (timing variant) and `%` (V total parity).
+
+### Changed
+
+- Horizontal position bounds (blanking, sync, shift and scale commands,
+  autobesthtotal) use the line length in position units (`vdsLineHTotal()`),
+  which is twice VDS_HSYNC_RST in interlaced output.
+- Online updates check this fork's releases.
+
 ## [v1.7.8] – Scanline strength range widened to 0x7C, sync debug dump
 
 ### Added

@@ -4,7 +4,7 @@
 #include <Arduino.h>
 
 // GitHub repository configuration
-#define GITHUB_REPO_OWNER "KRLP1"
+#define GITHUB_REPO_OWNER "manfredi90" // fork with the 480i downscale (online updates come from its releases)
 #define GITHUB_REPO_NAME "gbs-control-mixed"
 #define GITHUB_API_HOST "api.github.com"
 #define GITHUB_API_PATH "/repos/" GITHUB_REPO_OWNER "/" GITHUB_REPO_NAME "/releases/latest"

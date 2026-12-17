@@ -21,7 +21,8 @@
     /* Menu tree (initOLEDMenu) */ \
     X(MSG_MENU_OSD, "OSD-Menü öffnen", "Open OSD Menu") \
     X(MSG_MENU_RESOLUTIONS, "Auflösungen", "Resolutions") \
-    X(MSG_MENU_DOWNSCALE, "Verkleinern", "Down-Scale") \
+    X(MSG_MENU_DOWNSCALE, "Verkleinern 240p", "Down-Scale 240p") \
+    X(MSG_MENU_DOWNSCALE_I, "Verkleinern 480i", "Down-Scale 480i") \
     X(MSG_MENU_PASSTHROUGH, "Durchleitung", "Passthrough") \
     X(MSG_MENU_PRESETS, "Presets", "Presets") \
     X(MSG_MENU_WIFI, "WLAN-Info", "WiFi Info") \
