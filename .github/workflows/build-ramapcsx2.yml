@@ -25,7 +25,16 @@ jobs:
         run: pip install platformio
 
       - name: Build (d1_mini, ESP8266)
-        run: pio run -e d1_mini
+        shell: bash
+        run: |
+          set -o pipefail
+          pio run -e d1_mini 2>&1 | tee build.log
+
+      - name: Report build errors
+        if: failure()
+        shell: bash
+        run: |
+          tail -n 40 build.log | while IFS= read -r line; do echo "::error::${line}"; done
 
       - name: Collect firmware
         run: |
