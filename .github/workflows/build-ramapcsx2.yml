@@ -1,0 +1,41 @@
+name: Build original ramapcsx2/gbs-control
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "ramapcsx2/gbs-control commit, branch or tag"
+        default: "master"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ramapcsx2/gbs-control
+          ref: ${{ github.event.inputs.ref || 'master' }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build (d1_mini, ESP8266)
+        run: pio run -e d1_mini
+
+      - name: Collect firmware
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          mkdir -p out
+          cp .pio/build/d1_mini/firmware.bin "out/ramapcsx2-gbs-control-${SHA}-esp8266.bin"
+          sha256sum out/*.bin
+          echo "SHA=${SHA}" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ramapcsx2-gbs-control-${{ env.SHA }}-esp8266
+          path: out/*.bin
